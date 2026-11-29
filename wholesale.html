@@ -9,6 +9,13 @@ nav{grid-template-columns:repeat(3,1fr)}.bill-grid{margin-top:10px;overflow-x:au
 <section class="panel hidden" id="ledger"><div class="row"><h2 class="grow">পাইকারের হিসাব</h2></div><div id="ledgerCustomer"></div><div id="ledgerContent"></div></section>
 <div class="notice toast hidden" id="toast" role="status"></div><footer>পরীক্ষামূলক ডেমো • এই ব্রাউজারে তথ্য সেভ হয় • Supabase সংযুক্ত নয়</footer></main><div class="printdoc" id="printDoc"></div>
 <script>
+  const WHOLESALE_SUPABASE_URL =
+    "https://scfnwfkwusgzthnzesjw.supabase.co";
+
+  const WHOLESALE_SUPABASE_KEY =
+    "sb_publishable_d1-bjfKJkSWrs1dONuQrNA_BA4vJDGD";
+</script>
+  <script>
 'use strict';
 const $=id=>document.getElementById(id), key='mayaWholesaleDemo_v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
