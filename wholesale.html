@@ -15,7 +15,12 @@ nav{grid-template-columns:repeat(3,1fr)}.bill-grid{margin-top:10px;overflow-x:au
   const WHOLESALE_SUPABASE_KEY =
     "sb_publishable_d1-bjfKJkSWrs1dONuQrNA_BA4vJDGD";
 </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script>
+    const wholesaleSupabase = window.supabase.createClient(
+  WHOLESALE_SUPABASE_URL,
+  WHOLESALE_SUPABASE_KEY
+);
 'use strict';
 const $=id=>document.getElementById(id), key='mayaWholesaleDemo_v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
