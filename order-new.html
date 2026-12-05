@@ -2991,6 +2991,27 @@ body:not(.maya-admin) #wholesaleAdminGroup {
   </div>
   <div class="badge badge-green">›</div>
 </div>
+      <div class="group-card" id="customerBillGroup"
+style="display:none"
+onclick="if(window.mayaIsAdmin && window.mayaIsAdmin()) location.href='./customer-bill.html'">
+  <div class="left">
+    <div class="icon green">🧾</div>
+    <div>
+      <h3>কাস্টমার বিল</h3>
+      <p>Customer Bill Memo</p>
+    </div>
+  </div>
+  <div class="badge badge-green">›</div>
+</div>
+
+<script>
+setInterval(function(){
+  const el=document.getElementById('customerBillGroup');
+  if(el) el.style.display=
+  (typeof window.mayaIsAdmin==='function'
+  && window.mayaIsAdmin())?'':'none';
+},500);
+</script>
     </div>
 
     <div id="allOrdersSection" class="section">
