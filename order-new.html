@@ -12568,6 +12568,21 @@ body.order-group-open #emergencySection .order-search-card{
     data?.result ??
     data ??
     {};
+    const countFields = [
+    'total_parcels', 'Total_parcels', 'total',
+    'delivered_count', 'total_delivered', 'delivered',
+    'cancelled_count', 'total_cancelled',
+    'cancelled', 'total_cancel'
+  ];
+
+  if (!countFields.some(k =>
+    d[k] !== undefined &&
+    d[k] !== null &&
+    String(d[k]).trim() !== '' &&
+    Number.isFinite(Number(d[k]))
+  )) {
+    throw new Error('Valid courier data not found');
+  }
 
   const num = (v) => {
     const n = Number(v);
@@ -13058,8 +13073,7 @@ for(let attempt = 0; attempt < 3; attempt++){
         showFraudCompactMessage(orderId,
           '<div class="fraud-compact-row"><b>🛡️ Fraud Checker</b><span class="muted">' + esc(ph) + '</span></div>' +
           '<div class="bad" style="margin-top:4px">Live data পাওয়া যায়নি।</div>' +
-          '<div class="muted" style="margin-top:3px">রেজাল্টে আবার চাপলে বিস্তারিত খুলবে।' +
-          (lastErr ? ' • ' + esc(lastErr) : '') + '</div>'
+       '<div class="muted" style="margin-top:3px">আবার Fraud বাটনে চাপ দিয়ে যাচাই করুন।' +       (lastErr ? ' • ' + esc(lastErr) : '') + '</div>'
         );
       }
     }catch(err){
@@ -13179,7 +13193,7 @@ for(let attempt = 0; attempt < 3; attempt++){
     const allOrders = (typeof orders !== 'undefined' && Array.isArray(orders))
       ? orders : (window.orders || []);
     const o = allOrders.find(x => String(x.id) === String(orderId));
-    if(o && o.fraudCheckResult && !o.fraudCheckResult.unavailable){
+    if(o && o.fraudCheckResult && !o.fraudCheckResult.unavailable && o.fraudCheckResult.source !== 'No live data'){
       return window.openFraudResultDetails(orderId, ev);
     }
     return window.fraudCheckOnly(orderId, ev, btn);
