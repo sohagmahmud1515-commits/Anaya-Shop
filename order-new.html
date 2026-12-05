@@ -13021,31 +13021,30 @@ bad + '</span>' +
       let lastErr = '';
 
      
-        try{
-  // নতুন Steadfast live data আগে চেষ্টা করবে
-  result = await fetchMerchantSessionFraud(ph);
-  source = 'Steadfast Live';
-
-}catch(e1){
-
-  lastErr = e1?.message || String(e1);
-
+for(let attempt = 0; attempt < 3; attempt++){
   try{
-    // Steadfast direct request কাজ না করলে Worker API
-    result = await fetchApiKeyFraud(ph);
-    source = 'Steadfast API';
+    result = await fetchMerchantSessionFraud(ph);
+    source = 'Steadfast Live';
+    break;
+  }catch(e1){
+    lastErr = e1?.message || String(e1);
 
-  }catch(e2){
-
-    const local = appHistory(ph);
-
-    if(local.total){
-      result = parseFraudData(local);
-      source = 'App courier history';
+    try{
+      result = await fetchApiKeyFraud(ph);
+      source = 'Steadfast API';
+      break;
+    }catch(e2){
+      lastErr = e2?.message || String(e2);
+      result = null;
     }
   }
-        
-      }
+
+  if(attempt < 2){
+    await new Promise(resolve =>
+      setTimeout(resolve, 1000)
+    );
+  }
+}
 
       if(result){
         paintFraudCompact(orderId, result, source);
@@ -13053,8 +13052,7 @@ bad + '</span>' +
         if(labels.length){
           labels.forEach(function(label){ label.textContent = 'Fraud • ডাটা নেই'; });
           if(o){
-            o.fraudCheckResult={total:0,delivered:0,cancelled:0,frauds:0,source:'No live data',checkedAt:new Date().toISOString(),phone:ph,unavailable:true};
-            try{ saveOrders(); }catch(e){}
+             delete o.fraudCheckResult;    try{ saveOrders(); }catch(e){}
           }
         }
         showFraudCompactMessage(orderId,
