@@ -3003,7 +3003,27 @@ onclick="if(window.mayaIsAdmin && window.mayaIsAdmin()) location.href='./custome
   </div>
   <div class="badge badge-green">›</div>
 </div>
+<style>
+body:not(.maya-admin) #paikariKhataGroup {
+  display: none !important;
+}
+</style>
 
+<div class="group-card" id="paikariKhataGroup"
+onclick="if(window.mayaIsAdmin && window.mayaIsAdmin()) location.href='./paikari-khata.html'">
+  <div class="left">
+    <div class="icon green">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 7C9 4 5 4 2 5v15c4-1 7-1 10 2 3-3 6-3 10-2V5c-3-1-7-1-10 2z"/>
+        <path d="M12 7v15"/>
+      </svg>
+    </div>
+    <div>
+      <h3>পাইকারি খাতা</h3>
+    </div>
+  </div>
+  <div class="badge badge-green">›</div>
+</div>
 <script>
 setInterval(function(){
   const el=document.getElementById('customerBillGroup');
