@@ -2914,8 +2914,8 @@ body.order-group-open #emergencySection.active ~ .group-scroll-nav{
 <body>
   <div class="header">
     <div class="header-title">
-      <span id="orderHeaderTitle">অর্ডার ম্যানেজমেন্ট</span>
-      <span style="font-size:10px;opacity:.8;font-weight:600">FINAL CORE</span>
+      <span id="orderHeaderTitle">Maya Garments</span>
+      
     </div>
     <div class="header-actions">
       <button class="summary-icon notification-icon"
@@ -2935,6 +2935,11 @@ body.order-group-open #emergencySection.active ~ .group-scroll-nav{
 
   <div class="container">
     <div id="groupsPage">
+      <div id="mayaHomeTabs" hidden>
+        <button type="button" data-maya-home="orders" aria-pressed="true"><span>▣</span> অর্ডার <b>✓</b></button>
+        <button type="button" data-maya-home="finance" aria-pressed="false"><span>▤</span> হিসাব <b>✓</b></button>
+      </div>
+      <div id="mayaOrderCards">
 
       <div class="group-card" onclick="openAllOrders()">
         <div class="left">
@@ -3009,7 +3014,16 @@ body:not(.maya-admin) #paikariKhataGroup {
 }
 </style>
 
-<div class="group-card" id="paikariKhataGroup"
+<script>
+setInterval(function(){
+  const el=document.getElementById('customerBillGroup');
+  if(el) el.style.display=
+  (typeof window.mayaIsAdmin==='function'
+  && window.mayaIsAdmin())?'':'none';
+},500);
+</script>
+</div><div id="mayaFinanceCards" hidden><div class="group-card" id="mayaFinanceGroup" role="button" tabindex="0">
+<div class="left"><div class="icon green"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h16a2 2 0 0 1 2 2v12H5a2 2 0 0 1-2-2zM3 5l3-2h12v2M15 11h7v4h-7a2 2 0 1 1 0-4z"/><path d="M16 13h.1"/></svg></div><div><h3>ব্যবসার হিসাব</h3></div></div><div class="badge badge-green">›</div></div><div class="group-card" id="paikariKhataGroup"
 onclick="if(window.mayaIsAdmin && window.mayaIsAdmin()) location.href='./paikari-khata.html'">
   <div class="left">
     <div class="icon green">
@@ -3024,14 +3038,7 @@ onclick="if(window.mayaIsAdmin && window.mayaIsAdmin()) location.href='./paikari
   </div>
   <div class="badge badge-green">›</div>
 </div>
-<script>
-setInterval(function(){
-  const el=document.getElementById('customerBillGroup');
-  if(el) el.style.display=
-  (typeof window.mayaIsAdmin==='function'
-  && window.mayaIsAdmin())?'':'none';
-},500);
-</script>
+</div>
     </div>
 
     <div id="allOrdersSection" class="section">
@@ -3208,10 +3215,7 @@ setInterval(function(){
     <div class="back" onclick="goBack()">← Back</div>
 
     <div class="order-search-card" style="margin-bottom:14px">
-      <div class="order-search-title">🔔 Order Notifications</div>
-      <div class="order-search-hint">
-        আপনার অর্ডার বাতিল হলে এখানে নোটিফিকেশন দেখাবে।
-      </div>
+      <div class="order-search-title">🔔 নোটিফিকেশন</div>
     </div>
 
     <div id="orderNotificationList"></div>
@@ -15515,5 +15519,102 @@ if(!installNav()){document.addEventListener('DOMContentLoaded',installNav,{once:
 load();
 })();
   </script>
+
+<style id="maya-finance-integration-style">
+#mayaHomeTabs[hidden],#mayaOrderCards[hidden],#mayaFinanceCards[hidden],#mayaFinanceNotificationList[hidden],#orderNotificationList[hidden]{display:none!important}
+#mayaHomeTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 15px;padding:5px;background:#e5eeec;border:1px solid #d5e4df;border-radius:16px}
+#mayaHomeTabs button{border:0;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;background:transparent;color:#526c69;font:700 15px Arial,sans-serif;cursor:pointer}
+#mayaHomeTabs button[aria-pressed=true]{background:#0f6b73;color:#fff;box-shadow:0 3px 7px #0f6b7330}#mayaHomeTabs button b{visibility:hidden}#mayaHomeTabs button[aria-pressed=true] b{visibility:visible}
+#maya-notification-controls{display:flex!important;gap:7px!important;flex-wrap:nowrap!important}
+#maya-notification-controls .maya-unified-tab{flex:1;border:1px solid #d5e5e0;background:#fff;color:#476b67;border-radius:10px;font-weight:750;padding:9px 5px;cursor:pointer}
+#maya-notification-controls .maya-unified-tab[aria-pressed=true]{background:#0f6b73;color:white;border-color:#0f6b73}
+.maya-finance-notice{display:flex;align-items:center;gap:9px;width:100%;text-align:left;cursor:pointer;border:1px solid #dfe8e7;border-radius:15px;padding:13px;margin:0 0 10px;background:#fff;color:#213c3c}
+.maya-finance-notice.unread{background:#effbf8;border:2px solid #0ca58d}.maya-finance-notice .mf-notice-ico{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:#e4f4ed;color:#00805f;font-weight:900;flex:none;font-size:19px}.maya-finance-notice .mf-notice-desc{flex:1;min-width:0;overflow-wrap:anywhere}.maya-finance-notice small{display:block;margin-top:5px;color:#627a77;font-size:12px}.maya-finance-notice strong{white-space:nowrap;font-size:14px}
+.maya-finance-notice.expense .mf-notice-ico{background:#fff0f0;color:#c63e42}
+</style>
+<script>
+(function(){
+ const json=(store,key,fallback)=>{try{return JSON.parse(store.getItem(key))??fallback}catch{return fallback}};
+ const session=()=>json(sessionStorage,'mayaAuthSession',null);
+ const admin=()=>{const s=session();return s?.role==='admin'&&s.id!=null&&String(s.id)!==''?s:null};
+ const admins=()=>{const me=admin();if(!me)return [];const list=json(localStorage,'mayaAdmins',[]);const map=new Map();for(const a of (Array.isArray(list)?list:[])){if(a?.id!=null&&String(a.id)!==''&&a.name)map.set(String(a.id),{id:String(a.id),name:String(a.name)})}map.set(String(me.id),{id:String(me.id),name:String(me.name||'Admin')});return [...map.values()]};
+ const norm=s=>String(s||'').trim().normalize('NFC').toLowerCase();
+ const actor=(db,s=admin())=>{if(!db||!s)return null;return db.accounts?.find(a=>a.adminId!=null&&String(a.adminId)===String(s.id))?.id||db.accounts?.find(a=>a.adminId==null&&norm(a.name)===norm(s.name))?.id||null};
+ const key='mayaFinanceFinalV1';
+ function list(db,id){
+   if(!id||!db)return [];
+   if(!db.partner)return (db.testNotices||[]).filter(n=>n.actor===id&&Date.now()-new Date(n.t).getTime()<=30*86400000).map(n=>({...n,read:!!db.noticeRead?.[id]?.[n.id]}));
+   const name=x=>db.accounts.find(a=>a.id===x)?.name||'অজানা';
+   return [...(db.testNotices||[]).filter(n=>n.actor===id),...(db.rows||[]).filter(r=>r.owner!==id&&!r.deleted&&(r.a>0?!db.notifyIncomeOff:!db.notifyExpenseOff)).map(r=>({id:'r'+r.id,t:r.created||r.t,title:r.a>0?'নতুন আয় যুক্ত হয়েছে':'নতুন ব্যয় যুক্ত হয়েছে',body:r.d,who:name(r.owner),amount:r.a,target:r.id})),...(db.requests||[]).filter(q=>q.by!==id||q.status!=='pending').map(q=>({id:'q'+q.id+q.status,t:q.decidedAt||q.at,title:q.status==='pending'?'হিসাব পরিবর্তনের অনুরোধ':q.status==='approved'?'অনুরোধ অনুমোদিত':'অনুরোধ বাতিল',body:q.before?.d||'',who:name(q.by),amount:q.before?.a,approval:true,qid:q.id,pending:q.status==='pending'}))].filter(n=>n.pending||Date.now()-new Date(n.t).getTime()<=30*86400000).sort((a,b)=>String(b.t).localeCompare(String(a.t))).map(n=>({...n,read:!!db.noticeRead?.[id]?.[n.id]}));
+ }
+ window.MayaFinanceBridge={session,admin,admins,norm,actor,key,json,list,notices(){const db=json(localStorage,key,null);return list(db,actor(db))}};
+})();
+</script><script>
+(function(){
+ "use strict";
+ const B=window.MayaFinanceBridge,$=id=>document.getElementById(id);
+ const params=new URLSearchParams(location.search);
+ let selected=params.get('tab')==='finance'?'finance':'orders',notiTab='all',lastSession='',doneQuery=false;
+ function changeHome(tab){
+   if(tab==='finance'&&!B.admin())tab='orders';
+   selected=tab;
+   $('mayaOrderCards').hidden=tab!=='orders';
+   $('mayaFinanceCards').hidden=tab!=='finance';
+   $('mayaHomeTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mayaHome===tab)));
+   if($('groupsPage').style.display!=='none'&&!document.body.classList.contains('order-group-open'))$('orderHeaderTitle').textContent='Maya Garments';
+ }
+ function launch(file){
+   if(!B.admin()||!window.mayaIsAdmin?.()){alert('শুধু Admin এই হিসাব খুলতে পারবেন।');return}
+   location.href='./'+file;
+ }
+ $('mayaHomeTabs').addEventListener('click',e=>{const b=e.target.closest('[data-maya-home]');if(b)changeHome(b.dataset.mayaHome)});
+ $('mayaFinanceGroup').onclick=()=>launch('business-finance.html');
+ $('mayaFinanceGroup').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();launch('business-finance.html')}};
+ $('paikariKhataGroup').onclick=()=>launch('paikari-khata.html');
+ const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmt=n=>'৳'+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+ const legacyRender=window.renderOrderNotifications;
+ function counts(){
+    let who=B.session()?.name||'',all=B.json(localStorage,'mayaNotifications',[]),order=(Array.isArray(all)?all:[]).filter(n=>String(n.recipient||'Admin')===who);
+    let finances=B.notices();
+    return {order,finances,unread:order.filter(n=>!n.read).length+finances.filter(n=>!n.read).length};
+ }
+ function badge(){const b=$('orderNotificationBadge');if(!b)return;let n=counts().unread;const txt=n>99?'99+':String(n),display=n?'flex':'none';if(b.textContent!==txt)b.textContent=txt;if(b.style.display!==display)b.style.display=display}
+ function renderCombined(){
+   const host=$('orderNotificationList'), controls=$('maya-notification-controls');
+   if(!host||!controls)return;
+   const c=counts(), isAdmin=!!B.admin();
+   if(!isAdmin&&notiTab==='finance')notiTab='all';
+   controls.innerHTML=(isAdmin?[['all','সকল'],['order','অর্ডার'],['finance','হিসাব']]:[['all','সকল'],['order','অর্ডার']]).map(([id,name])=>'<button type="button" class="maya-unified-tab" aria-pressed="'+(id===notiTab)+'" data-mn-tab="'+id+'">'+name+'</button>').join('');
+   controls.querySelectorAll('[data-mn-tab]').forEach(b=>b.onclick=()=>{notiTab=b.dataset.mnTab;window.renderOrderNotifications()});
+   let f=$('mayaFinanceNotificationList');
+   if(!f){f=document.createElement('div');f.id='mayaFinanceNotificationList';host.after(f)}
+   f.hidden=!isAdmin||notiTab==='order';
+   host.hidden=notiTab==='finance'||(notiTab==='all'&&!c.order.length&&c.finances.length>0);
+   f.replaceChildren();
+   for(const n of c.finances){
+     let el=document.createElement('button');el.type='button';el.className='maya-finance-notice '+(n.read?'':'unread ')+(n.amount<0?'expense':'');
+     el.innerHTML='<span class="mf-notice-ico">'+(n.approval?'✓':n.amount<0?'↗':'↙')+'</span><span class="mf-notice-desc"><b>'+html(n.title)+'</b><small>'+html([n.who,n.body].filter(Boolean).join(' · '))+'</small><small>'+html(new Date(n.t).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true}))+'</small></span>'+(Number.isFinite(n.amount)?'<strong style="color:'+(n.amount<0?'#cf3d42':'#008561')+'">'+(n.amount<0?'−':'+')+fmt(n.amount)+'</strong>':'');
+     el.onclick=()=>launch('business-finance.html?notice='+encodeURIComponent(n.id));
+     f.append(el);
+   }
+   if(notiTab==='finance'&&!c.finances.length)f.innerHTML='<div class="empty">হিসাবের কোনো নোটিফিকেশন নেই।</div>';
+   badge();
+ }
+ window.renderOrderNotifications=function(){legacyRender?.apply(this,arguments);renderCombined();badge()};
+ function sync(){
+    const a=B.admin(), s=B.session(), sid=s?String(s.role)+':'+String(s.id):'';
+    $('mayaHomeTabs').hidden=!a;
+    if(sid!==lastSession){lastSession=sid;changeHome(a&&params.get('tab')==='finance'?'finance':'orders')}
+    if($('groupsPage').style.display!=='none'&&!document.body.classList.contains('order-group-open')&&document.getElementById('ocNavOrders')?.classList.contains('active'))$('orderHeaderTitle').textContent='Maya Garments';
+    if(!doneQuery&&s&&params.has('notifications')){doneQuery=true;notiTab=a&&params.get('notifications')==='finance'?'finance':'all';window.openOrderNotifications?.()}
+    // Existing live order notifications refresh the badge independently; reapply the combined count.
+    badge();
+ }
+ document.addEventListener('DOMContentLoaded',()=>{sync();setInterval(sync,450);const b=$('orderNotificationBadge');if(b)new MutationObserver(badge).observe(b,{attributes:true,attributeFilter:['style'],childList:true,characterData:true,subtree:true})});
+ window.addEventListener('storage',e=>{if(e.key===B.key)window.renderOrderNotifications()});
+ window.addEventListener('pageshow',()=>{sync();window.renderOrderNotifications()});
+})();
+</script>
 </body>
 </html>
