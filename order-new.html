@@ -12081,9 +12081,8 @@ window.saveModerator=async function(){
       <div class="pt-card"><div class="pt-card-head"><h3>Current Hub</h3></div>
         <div class="pt-row"><div class="pt-row-icon">🏢</div><div class="pt-row-main"><b>${e(hub)}</b></div></div>
         ${hubPhone?'<div class="pt-row"><div class="pt-row-icon">☎</div><div class="pt-row-main">'+e(hubPhone)+'</div><button class="pt-mini-btn" onclick="callCustomer(\''+e(hubPhone)+'\')">☎</button></div>':''}
-      </div>
-
-      <div class="pt-card"><div class="pt-card-head"><h3>Tracking</h3><button id="trackingSyncButton" type="button" onclick="refreshTrackingNow('${e(o.id)}')" style="border:0;border-radius:10px;background:#078f80;color:#fff;padding:8px 11px;font-weight:800">↻ এখনই আপডেট</button></div><div id="trackingSyncMessage" style="font-size:12px;color:#60777c;margin:-5px 0 10px">${e(o.courierUpdatedAt?'শেষ আপডেট: '+o.courierUpdatedAt:'ট্র্যাকিং তথ্য দেখা হচ্ছে…')}</div><div class="pt-timeline">${timelineHTML(o)}</div></div>
+     </div>
+<div class="pt-card"><div class="pt-card-head"><h3>Tracking</h3></div><div id="trackingSyncMessage" style="font-size:12px;color:#60777c;margin:-5px 0 10px">${e(o.courierUpdatedAt?'শেষ আপডেট: '+o.courierUpdatedAt:'ট্র্যাকিং তথ্য দেখা হচ্ছে…')}</div><div class="pt-timeline">${timelineHTML(o)}</div></div>
 
 ${(typeof window.mayaIsAdmin==='function' && window.mayaIsAdmin()) ? `
   <button
@@ -14926,13 +14925,21 @@ function closeDeleteRequestSuccess(){
   }
 
   window.openMayaNotification=function(id){
-    const n=markRead(id);
-    try{if(typeof renderOrderNotifications==='function')renderOrderNotifications()}catch(e){}
-    if(n&&typeof window.openNotificationOrder==='function')window.openNotificationOrder(id);
-    else if(n&&typeof window.openNotificationOrder==='undefined')
-      alert('নোটিফিকেশনটি read হয়েছে। Order/parcel খুলতে app-এ পুনরায় চেষ্টা করুন।');
-  };
+  const n=markRead(id);
+  try{renderOrderNotifications()}catch(e){}
 
+  if(!n)return;
+
+  const order=orders.find(
+    o=>String(o.id)===String(n.orderId)
+  );
+
+  if(order){
+    window.openTrackingModal(order.id);
+  }else{
+    alert('পার্সেলটি পাওয়া যায়নি।');
+  }
+};
   window.markAllMayaNotificationsRead=function(){
     const meName=me(),all=arr('mayaNotifications');
     let changed=false;
