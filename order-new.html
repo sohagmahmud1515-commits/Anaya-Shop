@@ -3208,10 +3208,10 @@ setInterval(function(){
     <div class="back" onclick="goBack()">← Back</div>
 
     <div class="order-search-card" style="margin-bottom:14px">
-      <div class="order-search-title">🔔 Order Notifications</div>
-      <div class="order-search-hint">
-        আপনার অর্ডার বাতিল হলে এখানে নোটিফিকেশন দেখাবে।
-      </div>
+      <div class="order-search-title">🔔 Rider Note</div>
+<div class="order-search-hint">
+  এখানে শুধু রাইডারের পাঠানো নোট দেখাবে।
+</div>
     </div>
 
     <div id="orderNotificationList"></div>
@@ -5194,7 +5194,7 @@ if(!ok) return;
     showDeleteRequestSuccess();
   }
 
-  function pushOrderNotification(recipient, order, reason){
+  function pushOrderNotification(recipient, order, reason){return;
     if(!recipient) return;
 
     let notifications = [];
@@ -11356,7 +11356,7 @@ window.saveModerator=async function(){
   }
   function statusClass(rec){return rec?.sendStatus==='sent'?'sent':rec?.sendStatus==='queued'?'queued':'warn'}
 
-  function pushPageNotification(order,type,data){
+  function pushPageNotification(order,type,data){if(type!=='rider_note')return;
     const all=readNotifications();
     const recipients=getRecipients(order.pageName||'');
     recipients.forEach(recipient=>{
@@ -13712,7 +13712,7 @@ for(let attempt = 0; attempt < 3; attempt++){
   const seen=new Set(); let ready=false, hideTimer=null;
   function all(){try{const a=JSON.parse(localStorage.getItem('mayaNotifications')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
   function current(){try{if(typeof getCurrentEmployee==='function')return String(getCurrentEmployee()||'Admin')}catch(e){};try{const s=JSON.parse(sessionStorage.getItem('mayaAuthSession')||'null');return String(s?.name||localStorage.getItem('mayaCurrentUser')||'Admin')}catch(e){return String(localStorage.getItem('mayaCurrentUser')||'Admin')}}
-  function mine(){const me=current();return all().filter(n=>String(n.recipient||'Admin')===me)}
+  function mine(){const me=current();return all().filter(n=>n.type==='rider_note'&&String(n.recipient||'Admin')===me)}
   function refreshBadge(){
     try{if(typeof renderOrderNotifications==='function')renderOrderNotifications()}catch(e){}
     const unread=mine().filter(n=>!n.read).length,b=document.getElementById('orderNotificationBadge');
@@ -14897,7 +14897,7 @@ function closeDeleteRequestSuccess(){
   return String(v||'').trim();
   }
 
-  function addStatusNotification(o,oldStatus,newStatus){
+  function addStatusNotification(o,oldStatus,newStatus){ return;
     const all=arr('mayaNotifications');
     const stamp=String(newStatus).toLowerCase();
     const recipients=pageRecipients(o.pageName||'');
@@ -14962,7 +14962,7 @@ function closeDeleteRequestSuccess(){
   const oldRender=window.renderOrderNotifications;
   window.renderOrderNotifications=function(){
     const all=arr('mayaNotifications');
-    const mine=all.filter(n=>String(n.recipient||'Admin')===me());
+    const mine=all.filter(n=>n.type==='rider_note'&&String(n.recipient||'Admin')===me());
     const host=document.getElementById('orderNotificationList');
     if(!host){if(typeof oldRender==='function')oldRender();return}
 
@@ -15059,22 +15059,101 @@ function pageConfig(o){
   }
 
   function trackingEventsFrom(payload){
-    let list=payload?.tracking||payload?.data?.tracking||payload?.data?.data?.tracking||payload?.events||payload?.data?.events||[];
-    if(!Array.isArray(list)&&Array.isArray(list?.data))list=list.data;
-    return Array.isArray(list)?list:[];
+  const lists=[
+    payload?.tracking,
+    payload?.data?.tracking,
+    payload?.data?.data?.tracking,
+    payload?.tracking?.data,
+    payload?.data?.tracking?.data,
+    payload?.tracking_history,
+    payload?.data?.tracking_history,
+    payload?.trackings,
+    payload?.data?.trackings,
+    payload?.events,
+    payload?.data?.events,
+    payload?.tracking?.events,
+    payload?.history,
+    payload?.data?.history,
+    payload?.data?.data,
+    payload?.data,
+    payload
+  ];
+
+  return lists.find(
+    x=>Array.isArray(x)&&x.length
+  )||[];
+  }
+  function applyCourierContacts(order,payload){
+
+  const rider=nestedObject(payload,[
+    'rider','delivery_rider','delivery_boy',
+    'delivery_man','delivery_agent',
+    'assigned_rider','agent'
+  ]);
+
+  const hub=nestedObject(payload,[
+    'current_hub','hub','branch',
+    'warehouse','delivery_hub','current_branch'
+  ]);
+
+  function phone(v){
+    let n=String(v||'')
+      .replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d))
+      .replace(/[\s()+.-]/g,'')
+      .replace(/^88(?=0)/,'');
+    if(/^1[3-9]\d{8}$/.test(n))n='0'+n;
+    return /^0[1-9]\d{7,10}$/.test(n)?n:'';
   }
 
-  function applyCourierContacts(order,payload){
-    const rider=nestedObject(payload,['rider','delivery_rider','delivery_boy','agent','assigned_rider']);
-    const hub=nestedObject(payload,['current_hub','hub','branch','warehouse','delivery_hub']);
-    const riderName=nestedValue(payload,['rider_name','riderName','delivery_rider_name','delivery_boy_name','agent_name'])||nestedValue(rider,['name','full_name','display_name']);
-    const riderPhone=nestedValue(payload,['rider_phone','riderPhone','delivery_rider_phone','delivery_boy_phone','agent_phone','rider_mobile','delivery_boy_mobile'])||nestedValue(rider,['phone','mobile','mobile_number','contact_number']);
-    const hubName=nestedValue(payload,['current_hub_name','hub_name','hubName','current_location','current_branch','branch_name','warehouse_name'])||nestedValue(hub,['name','title','location','branch_name']);
-    const hubPhone=nestedValue(payload,['current_hub_phone','hub_phone','hubPhone','branch_phone','warehouse_phone','hub_mobile','branch_mobile'])||nestedValue(hub,['phone','mobile','mobile_number','contact_number']);
-    if(riderName)order.riderName=riderName;
-    if(riderPhone)order.riderPhone=riderPhone;
-    if(hubName)order.courierLocation=hubName;
-    if(hubPhone)order.hubPhone=hubPhone;
+  function getPhone(obj){
+    if(!obj)return '';
+    for(const key of [
+      'phone','mobile','phone_number',
+      'mobile_number','contact_number',
+      'phone_no','mobile_no','contact','hotline'
+    ]){
+      const n=phone(obj[key]);
+      if(n)return n;
+    }
+    return '';
+  }
+
+  const riderName=nestedValue(payload,[
+    'rider_name','delivery_rider_name',
+    'delivery_boy_name','delivery_man_name',
+    'agent_name'
+  ])||rider?.name||rider?.full_name;
+
+  const riderPhone=phone(nestedValue(payload,[
+    'rider_phone','rider_mobile',
+    'rider_phone_number','rider_mobile_number',
+    'rider_contact','rider_contact_number',
+    'delivery_rider_phone','delivery_boy_phone',
+    'delivery_man_phone','delivery_agent_phone',
+    'assigned_rider_phone','agent_phone',
+    'delivery_boy_mobile','rider_number'
+  ]))||getPhone(rider);
+
+  const hubName=nestedValue(payload,[
+    'current_hub_name','hub_name',
+    'current_location','branch_name',
+    'warehouse_name','delivery_hub_name'
+  ])||hub?.name||hub?.title;
+
+  const hubPhone=phone(nestedValue(payload,[
+    'current_hub_phone','hub_phone',
+    'hub_mobile','hub_phone_number',
+    'hub_mobile_number','hub_contact',
+    'hub_contact_number','branch_phone',
+    'branch_mobile','warehouse_phone',
+    'delivery_hub_phone','current_hub_mobile',
+    'current_hub_phone_number','hub_number'
+  ]))||getPhone(hub);
+
+  if(riderName)order.riderName=riderName;
+  if(riderPhone)order.riderPhone=riderPhone;
+  if(hubName)order.courierLocation=hubName;
+  if(hubPhone)order.hubPhone=hubPhone;
   }
 
   let syncing=false;
@@ -15106,6 +15185,22 @@ function pageConfig(o){
         if(previous&&previous.toLowerCase()!==status.toLowerCase())addStatusNotification(order,previous,status);
       }
       applyCourierContacts(order,data);
+      const rn=nestedValue(data,[
+  'rider_note',
+  'riderNote',
+  'delivery_rider_note',
+  'rider_message'
+]);
+
+if(rn && typeof window.receiveRiderNote==='function'){
+  window.receiveRiderNote(
+    order.id,
+    String(rn).trim(),
+    order.riderName||'Rider',
+    nestedValue(data,['rider_note_at','riderNoteAt'])||''
+  );
+  gotData=true;
+}
     }catch(e){lastError=e?.message||'Courier status আনতে সমস্যা হয়েছে।';}
 
     if(invoice){
@@ -15114,6 +15209,29 @@ function pageConfig(o){
         const history=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(history?.message||('HTTP '+response.status));
         const rawEvents=trackingEventsFrom(history);
+        for(const x of [...rawEvents].reverse()){
+  const text=String(
+    typeof x==='string'?x:
+    x?.text||x?.message||x?.title||x?.description||''
+  );
+
+  const match=text.match(
+    /Rider\s*Note\s*[:：-]\s*([\s\S]+)/i
+  );
+
+  const note=String(
+    x?.rider_note||x?.riderNote||match?.[1]||''
+  ).replace(/^["“]|["”]$/g,'').trim();
+
+  if(!note)continue;
+
+  const rider=x?.rider_name||order.riderName||'Rider';
+  const time=x?.created_at||x?.time||x?.date||'';
+
+  if(typeof window.receiveRiderNote==='function'){
+    window.receiveRiderNote(order.id,note,rider,time);
+  }
+        }
         applyCourierContacts(order,history);
         if(rawEvents.length){
           const events=rawEvents.map(x=>({title:String(x?.text||x?.message||x?.status||'Tracking update'),time:String(x?.created_at||x?.updated_at||x?.date||x?.time||'')})).sort((a,b)=>{
@@ -15190,7 +15308,7 @@ function pageConfig(o){
     const nativeSeen=new Set();
 
     const nativeTick=()=>{
-      const current=arr('mayaNotifications').filter(n=>!n.read&&String(n.recipient||'Admin')===me());
+      const current=arr('mayaNotifications').filter(n=>n.type==='rider_note'&&!n.read&&String(n.recipient||'Admin')===me());
       if(!nativeReady){
         current.forEach(n=>nativeSeen.add(String(n.id)));
         nativeReady=true;
