@@ -15014,7 +15014,21 @@ function closeDeleteRequestSuccess(){
         :n.type==='courier_status'?`আগের অবস্থা: ${esc(n.oldStatus||'—')} → নতুন অবস্থা: <b>${esc(n.newStatus||'')}</b>`
         :`কারণ: ${esc(n.reason||'—')}`;
 const reply='';
-
+const dt = new Date(n.at);
+if(n.at && !isNaN(dt.getTime())){
+  n = {
+    ...n,
+    at: '🕒 ' + dt.toLocaleString('en-GB',{
+      timeZone:'Asia/Dhaka',
+      day:'2-digit',
+      month:'short',
+      year:'numeric',
+      hour:'2-digit',
+      minute:'2-digit',
+      hour12:true
+    }).replace(/am|pm/i,x=>x.toUpperCase())
+  };
+}
       return `<article onclick="openMayaNotification('${esc(n.id)}')" style="${style}border-radius:15px;padding:14px;margin:0 0 10px;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:9px"><div><b>${title} • Order #${String(n.serial||'').padStart(2,'0')}</b><div style="font-size:12px;color:#0f6b73;font-weight:800;margin-top:4px">📄 ${esc(n.pageName||'')}</div></div><span style="font-size:11px;font-weight:800;color:${isUnread?'#d32f2f':'#13816f'}">${isUnread?'● না-দেখা':'✓ দেখা হয়েছে'}</span></div><div style="font-size:13px;line-height:1.5;margin-top:9px">${body}</div>${reply}<div style="font-size:11px;color:#7a858d;margin-top:8px">${esc(n.at||'')}</div><div style="font-size:11px;color:#118b7e;font-weight:800;margin-top:6px">অর্ডার/পার্সেল খুলতে চাপ দিন ›</div></article>`;
     }).join('');
 
